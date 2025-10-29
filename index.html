@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Expense Tracker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 24px;
+            background-color: #adc2df;
+            color: #1b2a4e;
+            display: flex;
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .card {
+            width: 440px;
+            margin: 18px 0;
+            background: linear-gradient(180deg, #ffffff, #f7fbff);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(11, 35, 80, 0.06);
+            padding: 18px;
+            box-sizing: border-box;
+        }
+        
+        h1 {
+            margin: 6px 0 2px;
+            font-size: 20px;
+            text-align: center;
+        }
+        
+        p {
+            margin: 0 0 12px;
+            color: #556;
+            font-size: 13px;
+            text-align: center;
+        }
+        
+        .add-expense {
+            background-color: rgba(58, 131, 241, 0.95);
+            border-radius: 10px;
+            padding: 14px;
+            color: white;
+            box-sizing: border-box;
+            box-shadow: 0 4px 12px rgba(11, 35, 80, 0.06);
+            transition: transform 140ms ease, box-shadow 140ms ease;
+        }
+        
+        .add-expense h3 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+        }
+        
+        .add-expense input {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-sizing: border-box;
+            font-size: 14px;
+            background: #fff;
+            color: #0f172a;
+            transition: box-shadow 160ms ease, border-color 160ms ease, transform 120ms ease;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        button {
+            flex: 1;
+            background-color: #12223f;
+            color: white;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 140ms ease, transform 120ms ease, box-shadow 120ms ease;
+        }
+        
+        button:hover {
+            background-color: #0f1a34;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 26, 52, 0.10);
+        }
+        
+        .expenses {
+            margin-top: 14px;
+            background-color: rgba(255, 255, 255, 0.98);
+            border-radius: 8px;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 13px;
+            table-layout: auto;
+        }
+        
+        thead th {
+            text-align: left;
+            padding: 8px 6px;
+            font-size: 13px;
+            color: #16325c;
+            font-weight: 700;
+            background: transparent;
+        }
+        
+        tbody td {
+            padding: 8px 6px;
+            border-bottom: 1px solid #eef6ff;
+            vertical-align: middle;
+            color: #16325c;
+        }
+        
+        tbody tr:hover {
+            background: rgba(10, 60, 120, 0.03);
+        }
+        
+        .amount {
+            font-weight: 600;
+            color: #0f172a;
+        }
+        
+        .remove-btn {
+            background-color: #e04848;
+            color: white;
+            border: none;
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 140ms ease, transform 120ms ease;
+        }
+        
+        .remove-btn:hover {
+            background-color: #b83232;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>My Expense Tracker</h1>
+        <p>Easy way to keep track of your monthly expenses</p>
+
+        <div class="add-expense">
+            <h3>Add Expense</h3>
+            <input type="date" id="date">
+            <input type="text" id="name" placeholder="Name of item">
+            <input type="text" id="category" placeholder="Category (e.g., Food)">
+            <input type="number" id="amount" placeholder="Amount" min="0" step="0.01">
+            <div class="actions" style="margin-top:6px;">
+                <button id="addBtn">Add</button>
+            </div>
+        </div>
+
+        <div class="expenses">
+            <h3 style="margin:0 0 8px 0;">All Expenses</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Name</th>
+                        <th>Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="expenseList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let expenses = [];
+        const dateEl = document.getElementById("date");
+        const nameEl = document.getElementById("name");
+        const categoryEl = document.getElementById("category");
+        const amountEl = document.getElementById("amount");
+        const addBtn = document.getElementById("addBtn");
+        const expenseList = document.getElementById("expenseList");
+
+        if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+
+        addBtn.addEventListener("click", function() {
+            let date = (dateEl.value || "").trim();
+            let category = (categoryEl.value || "").trim();
+            let amount = amountEl.value;
+            let name = (nameEl.value || "").trim();
+
+            if (date === "" || category === "" || amount === "" || Number(amount) <= 0 || name === "") {
+                alert("Please fill all fields correctly!");
+                return;
+            }
+
+            let expense = {
+                date,
+                category,
+                amount: Number(amount),
+                name
+            };
+            expenses.push(expense);
+            displayExpenses();
+            nameEl.value = "";
+            categoryEl.value = "";
+            amountEl.value = "";
+            nameEl.focus();
+        });
+
+        [dateEl, nameEl, categoryEl, amountEl].forEach(inp => inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") addBtn.click();
+        }));
+
+        function displayExpenses() {
+            let list = expenseList;
+            list.innerHTML = "";
+            expenses.forEach((exp, index) => {
+                let row = list.insertRow();
+                row.insertCell(0).innerText = exp.date;
+                row.insertCell(1).innerText = exp.category;
+                row.insertCell(2).innerText = exp.name;
+                row.insertCell(3).innerText = "₹" + Number(exp.amount).toFixed(2);
+                let removeCell = row.insertCell(4);
+                let btn = document.createElement("button");
+                btn.innerText = "Remove";
+                btn.classList.add("remove-btn");
+                btn.onclick = () => removeExpense(index);
+                removeCell.appendChild(btn);
+            });
+        }
+
+        function removeExpense(index) {
+            expenses.splice(index, 1);
+            displayExpenses();
+        }
+    </script>
+</body>
+
+</html>
